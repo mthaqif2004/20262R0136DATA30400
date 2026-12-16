@@ -1,0 +1,7 @@
+# Start with the course image's CUDA-enabled PyTorch installation.
+torch>=2.6,<3
+transformers==5.8.0
+numpy==2.2.6
+lightgbm==4.6.0
+scipy>=1.13,<2
+sentencepiece>=0.2,<0.3

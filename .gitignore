@@ -1,0 +1,33 @@
+# Course inputs and instructions supplied separately through the LMS.
+/project_release/
+/example solutions/
+/course_gpu.zip
+/final_project.pdf
+/AWS_SageMaker_Lab_Guide.pdf
+/Tutorial class 3-1.pdf
+
+# Generated experiment outputs and local submissions.
+/runs/
+/submissions/
+*.pyz
+
+# Large checkpoints are distributed separately. Track only the Wave 4B CPU assets.
+/stage4_artifacts/*
+!/stage4_artifacts/data304-stage4-wave4b-cpu-bagged.zip
+!/stage4_artifacts/data304-stage4-wave4b-cpu-bagged.zip.sha256
+!/stage4_artifacts/feature-tokenizer.json
+!/stage4_artifacts/wave4b-checkpoints.sha256
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Local environments, credentials and generated caches.
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+.env
+.env.*
+.aws/
+*.py[cod]

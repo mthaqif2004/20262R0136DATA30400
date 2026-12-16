@@ -1,0 +1,108 @@
+{
+  "submission": {
+    "path": "/home/ec2-user/SageMaker/data304_project/runs/stage4-wave4b/run2-SXqQh6jj/submissions/stage4_test_submission.csv",
+    "rows": 19858,
+    "bytes": 1568893,
+    "sha256": "34157e1b44a44b9d77e9847e05bb995e7d2dcfca0c498c4d57ac5216de101911"
+  },
+  "elapsed_seconds": 7658.755876055999,
+  "stages_seconds": {
+    "startup_sha256": 2.417589204000251,
+    "load_test_and_catalog": 1.8790135440012818,
+    "load_pinned_model_assets": 0.013000041999475798,
+    "load_pinned_weights": 6.768879588000345,
+    "bm25_w2": 155.7880367130001,
+    "contriever_v3_b1": 193.3917703670013,
+    "colbert_4k": 997.9713325409994,
+    "variants_contriever": 165.16128444700007,
+    "load_roberta_weights": 3.89649453399943,
+    "roberta_large": 586.8730492459999,
+    "rrf_and_cpu_features": 307.24367221899956,
+    "perreview_minilm_at50": 1569.7355294589997,
+    "stage1_rich_lightgbm": 13.726211983999747,
+    "wave3b_deberta_cascade": 3641.347012152002,
+    "stage2_cpu_head": 8.464898228998209,
+    "validate_and_export": 0.2418016070005251
+  },
+  "pipeline": "wave4b",
+  "depth": 30,
+  "head": "lightgbm",
+  "within_140_minutes": true,
+  "holdout_records_decoded": 0,
+  "runtime": {
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "transformers": "5.8.0",
+    "lightgbm": "4.6.0",
+    "numpy": "2.2.6",
+    "gpu": "NVIDIA L4"
+  },
+  "asset_sha256": {
+    "data304-stage4-wave4b-cpu-bagged.zip": "b5f77c9ec1cd78260e375b90dae9fab97d52bf856604c84f800d5e1583db93b0",
+    "feature-tokenizer.json": "3bd1f6a24a2c99354b5f36e826e877d92d01a80dc24c3c5b74d31aaf87637e4e",
+    "contriever-v3.pt": "4e32ffaa6053c48829849857e03a17c36322c8f419e6c66a03bf23a9230661ba",
+    "colbert-4k.pt": "df2fbb7786e925049d4aef942d562b166ffbb6a631cfa25b01eae2f825dfc77c",
+    "perreview-minilm.pt": "2e466718bd05b3578791d480a1a48ea8449a7cbdda823b5e140178dcd156409c",
+    "wave3b-deberta.pt": "a6fbe6280b9025f08d2ac000ba10f8d68e56c072c6c3139d246785db61ec089d",
+    "variants.pt": "70eefc2191ecbd7ef9f18cb1592993b36a6a029dcf67e157d1ce7daef42eee1b",
+    "roberta-large.pt": "454b6825b06c91918ea6a1a94b0a0fd9e9f4eb7f004b2c797635af00f4c341d5",
+    "catalog.json": "8862de3da0ad211eae04beff4dfeecabbc4ba68a346e014b63670bb9362f440d",
+    "test_queries.json": "3f175c4a9517df20b15547b04f5ac556ccee56c51862d0ebc0705477429d87a8"
+  },
+  "seed": 42,
+  "ranking_sha256": {
+    "bm25-w2": "90bcf69ff0940485ccf8bba7a0587deb44d0d897c5054d38b422c09186981aae",
+    "contriever-v3": "74bb608ade4fc67b92da9708d3582c7aec62d53c1c9debd0e0aff9ac53c5901f",
+    "colbert": "b300a078ca96683fd277d86b9c2c2bb08dfdefa659d643e54d1dcf2c3f965fdd",
+    "variants": "1f5cdb3910c54f28919293a3eb081d7963676bd6dcd8d7395ec579dc5c0f2404",
+    "roberta-large": "73e15c953cdf5c059968d916a0f205366817c1d3e56abc0ffd2f44391d541808",
+    "rrf_at50": "3266a4ff9ff3a20c61da139c50d7c4b17db4102a698bec2bdc5c53a1b455fb2e"
+  },
+  "colbert_batching": {
+    "query_batch": 8,
+    "catalog_batch": 64,
+    "doc_block": 128,
+    "pad_tail": true
+  },
+  "minilm_batch": 64,
+  "deberta_batch": 16,
+  "lightgbm_num_threads": 1,
+  "cpu_model_folds": 5,
+  "all_dev_oof": {
+    "20": {
+      "hits": 1477,
+      "n": 2000,
+      "recall": 0.7385
+    },
+    "30": {
+      "hits": 1477,
+      "n": 2000,
+      "recall": 0.7385
+    }
+  },
+  "rrf": {
+    "contriever_alpha": 0.25,
+    "k": 60,
+    "roberta_alpha": 0.25,
+    "shortlist_depth": 50,
+    "source_depth": 200,
+    "sources": [
+      "bm25-w2",
+      "contriever-v3",
+      "colbert",
+      "variants",
+      "roberta-large"
+    ],
+    "weights": [
+      1.5,
+      2.0,
+      1.5,
+      2.0,
+      1.5
+    ]
+  },
+  "multi_review_dtype": {
+    "contriever-v3": "FP16",
+    "roberta-large": "BF16"
+  }
+}

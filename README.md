@@ -9,7 +9,7 @@ The final **Wave 4B** submission reached **76.684% public Kaggle Recall@10** (re
 Use a fresh checkout on the course SageMaker NVIDIA L4 image with Python 3.10. Run #1 used PyTorch 2.10.0+cu128, CUDA 12.8, Transformers 5.8.0, LightGBM 4.6.0 and NumPy 2.2.6. Start with the image's matching CUDA-enabled PyTorch installation. [Requirements](requirements-gpu.txt)
 
 1. Place `catalog.json` and `test_queries.json` from the LMS course release in `project_release/project_release/`. The test exporter uses these two files and restores the original test query order.
-2. Stage the six trained model files in `stage4_artifacts/`. The names and SHA-256 values are in [the checkpoint manifest](stage4_artifacts/wave4b-checkpoints.sha256). The repository includes the feature tokenizer, the five-fold CPU model archive and its checksum. [Checkpoint staging and availability](GPU_RUN.md#stage-the-wave-4b-assets)
+2. Download the six `.pt` checkpoint files and place them in `stage4_artifacts/`. Verify their SHA-256 values against [the checkpoint manifest](stage4_artifacts/wave4b-checkpoints.sha256). The repository includes the feature tokenizer, the five-fold CPU model archive and its checksum. [Wave 4B checkpoint downloads](https://github.com/mthaqif2004/20262R0136DATA30400/releases/tag/wave4b) · [Checkpoint staging instructions](GPU_RUN.md#stage-the-wave-4b-assets)
 3. Run the CPU smoke check and then reproduce the CSV on the L4. The first full run fetches the pinned public model configs and tokenizers if they are absent from the cache.
 
 ```bash

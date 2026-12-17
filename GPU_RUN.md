@@ -361,7 +361,7 @@ Place the course-provided `catalog.json` and `test_queries.json` in `project_rel
 | `perreview-minilm.pt` | `runs/wave3c-perreview-minilm-v1/20261206T125030Z-96918/perreview_minilm/weights.pt` |
 | `wave3b-deberta.pt` | `runs/wave3b-v1/20261206T062848Z/wave3b/weights.pt` |
 
-All six files are staged in the SageMaker project used for Run #1. The submission handoff still needs a grader-accessible link to the checkpoint files or the archive below. On that SageMaker project, this CPU-only notebook cell packages the six verified files. It follows the existing symlinks so the archive contains the actual weights.
+All six files are available as individual `.pt` assets on GitHub. Download them into `stage4_artifacts/` and run preflight as described below. The SageMaker project used for Run #1 also has the same six files staged. This CPU-only notebook cell packages those staged files and follows their symlinks. [Wave 4B checkpoint downloads](https://github.com/mthaqif2004/20262R0136DATA30400/releases/tag/wave4b)
 
 ```bash
 %%bash
@@ -376,7 +376,7 @@ tar --dereference --create --file "$OUT" -- \
 sha256sum "$OUT"
 ```
 
-After downloading the archive, extract it into `stage4_artifacts/`. Then run `bash run_gpu.sh infer --preflight` from the repository root. Preflight checks the six checkpoints, the CPU archive, the feature tokenizer and the two course inputs on CPU.
+If you use the tar archive, extract it into `stage4_artifacts/`. Once the six `.pt` files are in place, run `bash run_gpu.sh infer --preflight` from the repository root. Preflight checks the six checkpoints, the CPU archive, the feature tokenizer and the two course inputs on CPU.
 
 ### Reproduce and verify the CSV
 

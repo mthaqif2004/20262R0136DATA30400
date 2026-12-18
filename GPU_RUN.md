@@ -83,7 +83,7 @@ The last output line begins with `Category comparison:`. The full pilot table an
 
 ## Priority 1 candidate coverage and L4 throughput
 
-The first L4 run completed and reproduced the saved baseline. Its console summaries are archived in `runs/candidate-audit-v1/`. The initial reranking pilot uses 50 total candidates. [Results and depth decision](README.md#candidate-coverage-and-l4-timing)
+The first L4 run completed and reproduced the saved baseline. Its console summaries are archived in `runs/candidate-audit-v1/`. The initial reranking pilot uses 50 total candidates. [Results and depth decision](docs/EXPERIMENTS.md#candidate-coverage-and-l4-timing)
 
 Upload the current `candidate_audit.pyz` beside `experiment.py` in the existing SageMaker project. The current archive pins the audited DeBERTa revision. Run the following from the project directory in the course CUDA environment. [Model provenance](MODEL_PROVENANCE.md)
 
@@ -114,7 +114,7 @@ The ColBERT pilot checks the audited safetensors digest, encodes each review sep
 
 ### ColBERTv2 fine-tuning pilot
 
-The 2,000-group trial is complete. At fixed 4:2:1 weights, depth-50 coverage tied on the pilot and gained two hits on confirmation. The frozen checkpoint remains the shortlist input. To reproduce the trial, upload the updated `priority_pilots.pyz` and run it from the same SageMaker project and GPU kernel. The runner checks the frozen Stage 2 ranking fingerprints and reuses the cached ranks and refreshed negative recipe. [Fine-tuning results](README.md#colbertv2-fine-tuning-results)
+The 2,000-group trial is complete. At fixed 4:2:1 weights, depth-50 coverage tied on the pilot and gained two hits on confirmation. The frozen checkpoint remains the shortlist input. To reproduce the trial, upload the updated `priority_pilots.pyz` and run it from the same SageMaker project and GPU kernel. The runner checks the frozen Stage 2 ranking fingerprints and reuses the cached ranks and refreshed negative recipe. [Fine-tuning results](docs/EXPERIMENTS.md#colbertv2-fine-tuning-results)
 
 ```bash
 python -u priority_pilots.pyz retrieve colbert-tune --retrieval-selection runs/retrieval-upgrade-v1/comparison-variants-colbert.json
@@ -126,7 +126,7 @@ Share the `ColBERT fine-tune pilot:` summary. Its `advance` flag requires more d
 
 ## Priority 3 feature ranker and layout pilots
 
-The feature and layout pilots are complete. Direct LightGBM leads on development with 64.45% Recall@10. The commands below reproduce them on the direct top 50 from the confirmed 4:2:1 blend. Pass the same saved retrieval selection to reuse the candidate rankings for the fixed sample of 2,000 training queries. [LightGBM results](README.md#priority-3-lightgbm-results) · [DeBERTa results](README.md#priority-3-deberta-layout-results)
+The feature and layout pilots are complete. Direct LightGBM leads on development with 64.45% Recall@10. The commands below reproduce them on the direct top 50 from the confirmed 4:2:1 blend. Pass the same saved retrieval selection to reuse the candidate rankings for the fixed sample of 2,000 training queries. [LightGBM results](docs/EXPERIMENTS.md#priority-3-lightgbm-results) · [DeBERTa results](docs/EXPERIMENTS.md#priority-3-deberta-layout-results)
 
 ```bash
 python -m pip install -q lightgbm==4.6.0 sentencepiece
@@ -141,7 +141,7 @@ The `DeBERTa layout pilot:` summary reports an `advance` flag based on the raw r
 
 ### DeBERTa diagnostics
 
-The frozen prefix run finished with a clean checkpoint load and 125/500 standalone hits. Its best blend scored 330/500, one hit behind direct LightGBM. These reproduction commands use the same 500 pilot queries and 50 candidates per query. The runner replays the saved LightGBM model and checks its recorded hit counts. [Frozen diagnostic results](README.md#priority-3-deberta-layout-results)
+The frozen prefix run finished with a clean checkpoint load and 125/500 standalone hits. Its best blend scored 330/500, one hit behind direct LightGBM. These reproduction commands use the same 500 pilot queries and 50 candidates per query. The runner replays the saved LightGBM model and checks its recorded hit counts. [Frozen diagnostic results](docs/EXPERIMENTS.md#priority-3-deberta-layout-results)
 
 ```bash
 selection=runs/retrieval-upgrade-v1/comparison-variants-colbert.json
@@ -150,7 +150,7 @@ python -u priority_pilots.pyz rerank zero-shot --layout prefix --retrieval-selec
 
 Review the `DeBERTa checkpoint load:` and `DeBERTa zero-shot:` lines before training. The checkpoint check verifies the Hub weight digest and exact classifier and pooler tensors. The frozen pilot reports standalone Recall@10, matched LightGBM and raw-retrieval fusion controls, reversed-logit Recall@10, and logit spread and separation. The reversed scores are diagnostic. Higher logits are the author's relevance convention. The previous prefix pilot took about five minutes for 25,000 pairs, with additional time for model loading and the first LightGBM replay. [Authors' training objective](https://arxiv.org/html/2603.03010v2#S4.SS3.SSS1)
 
-The 768-group listwise pilot selected the 2:1 LightGBM-to-DeBERTa blend and leads with 989/1,500 confirmation hits. The 1,536-group run selected the 4:1 blend and scored 978/1,500 on confirmation. The command below reproduces the 1,536-group run using the same 2,000-group LightGBM artifacts. Omit `--layout-groups 1536` to reproduce the 768-group run. [Listwise results](README.md#priority-3-listwise-deberta-results)
+The 768-group listwise pilot selected the 2:1 LightGBM-to-DeBERTa blend and leads with 989/1,500 confirmation hits. The 1,536-group run selected the 4:1 blend and scored 978/1,500 on confirmation. The command below reproduces the 1,536-group run using the same 2,000-group LightGBM artifacts. Omit `--layout-groups 1536` to reproduce the 768-group run. [Listwise results](docs/EXPERIMENTS.md#priority-3-listwise-deberta-results)
 
 ```bash
 python -u priority_pilots.pyz rerank listwise --layout prefix --hard-negatives 7 --layout-groups 1536 --learning-rate 1e-5 --retrieval-selection "$selection"

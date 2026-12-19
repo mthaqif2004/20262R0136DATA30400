@@ -1,5 +1,59 @@
 # Run the DATA304 experiments on the course GPU
 
+## Priority 4 clean reproduction
+
+`bash run_gpu.sh infer` runs the Wave 4B five-way cascade. It scores the top 50 products with per-review MiniLM, averages five LightGBM margins to select the top 30, scores those candidates with Wave 3B DeBERTa, and averages five final LightGBM margins. The development replay reproduced 1,477/2,000 all-dev out-of-fold hits and 1,082/1,500 confirmation hits. The frozen seed is 42. The five-way `--deberta-depth 20` fallback has its own set of LightGBM heads.
+
+The CLI accepts `--assets`, `--data`, `--output`, and `--expected-sha256`. The default CSV path is `submissions/stage4_test_submission.csv`. The runner writes `stage4_report.json` next to the CSV. Use the primary @30 configuration to reproduce the submitted file. [Run #1 report](docs/results/stage4-wave4b-run1.json)
+
+### Stage the Wave 4B assets
+
+Place the course-provided `catalog.json` and `test_queries.json` in `project_release/project_release/`. Stage the six trained checkpoints below in `stage4_artifacts/`. The repository includes `feature-tokenizer.json`, `data304-stage4-wave4b-cpu-bagged.zip`, and the CPU archive checksum. [Checkpoint SHA-256 manifest](stage4_artifacts/wave4b-checkpoints.sha256)
+
+| Staged file | Source in the experiment workspace |
+| --- | --- |
+| `contriever-v3.pt` | `runs/wave3a-v1/20261206T010700Z-dbdf31-fix1/a1-contriever-v3-320/weights.pt` |
+| `colbert-4k.pt` | `runs/wave3a-v1/20261206T010700Z-dbdf31-fix1/a2-colbert-schedule/updates-4000.pt` |
+| `variants.pt` | `runs/retrieval-upgrade-v1/variants/checkpoint/weights.pt` |
+| `roberta-large.pt` | Google Drive `MyDrive/data304_wave4b/run/weights.pt` |
+| `perreview-minilm.pt` | `runs/wave3c-perreview-minilm-v1/20261206T125030Z-96918/perreview_minilm/weights.pt` |
+| `wave3b-deberta.pt` | `runs/wave3b-v1/20261206T062848Z/wave3b/weights.pt` |
+
+All six files are available as individual `.pt` assets on GitHub. Download them into `stage4_artifacts/` and run preflight as described below. The SageMaker project used for Run #1 also has the same six files staged. This CPU-only notebook cell packages those staged files and follows their symlinks. [Wave 4B checkpoint downloads](https://github.com/mthaqif2004/20262R0136DATA30400/releases/tag/wave4b)
+
+```bash
+%%bash
+set -euo pipefail
+PROJECT=/home/ec2-user/SageMaker/data304_project
+ASSETS="$PROJECT/stage4_artifacts"
+OUT="$PROJECT/runs/stage4-wave4b/wave4b-checkpoints.tar"
+cd "$ASSETS"
+tar --dereference --create --file "$OUT" -- \
+    contriever-v3.pt colbert-4k.pt variants.pt roberta-large.pt \
+    perreview-minilm.pt wave3b-deberta.pt
+sha256sum "$OUT"
+```
+
+If you use the tar archive, extract it into `stage4_artifacts/`. Once the six `.pt` files are in place, run `bash run_gpu.sh infer --preflight` from the repository root. Preflight checks the six checkpoints, the CPU archive, the feature tokenizer and the two course inputs on CPU.
+
+### Reproduce and verify the CSV
+
+Use the NVIDIA L4 environment recorded in the run report. ColBERT uses query batches of 8, catalog batches of 64, document blocks of 128, final-batch padding and catalog-row tie-breaking. RoBERTa uses BF16 and the Contriever B1 scorer uses FP16. Both use mean similarity plus 0.25 times maximum review similarity. The final CPU models use one thread. The runner releases each model and its CUDA allocator cache between GPU stages.
+
+Run `bash run_gpu.sh infer --smoke` to exercise the real CPU heads and deterministic CSV validation on synthetic scores. Run the full submission reproduction with the recorded CSV hash.
+
+```bash
+EXPECTED_SHA=34157e1b44a44b9d77e9847e05bb995e7d2dcfca0c498c4d57ac5216de101911
+bash run_gpu.sh infer --expected-sha256 "$EXPECTED_SHA"
+bash run_gpu.sh verify-export submissions/stage4_test_submission.csv "$EXPECTED_SHA"
+```
+
+The default run uses the catalog and unlabeled test queries. The optional `--eval-holdout` mode runs after the validated test export. Omit that flag for submission reproduction.
+
+---
+
+The remaining sections archive historical SageMaker commands from earlier pilots, where locally built `.pyz` archives were used.
+
 The first GPU experiment measures frozen Contriever on the 2,000 development queries. The second fine-tunes the same checkpoint on 16,000 labeled products and compares it with BM25 and rank fusion. All experiments search the complete 50,000-product catalog. The sealed 2,000-query holdout is reserved for the selected method.
 
 ## Start on AWS
@@ -341,53 +395,3 @@ python -u priority_pilots.pyz rerank export-lightgbm --feature-run "$feature_run
 ```
 
 The export reuses the saved direct-50 ranker and generates the frozen 4:2:1 retrieval sources for all 19,858 test groups. The first run includes full-catalog BM25, Contriever and ColBERT retrieval. Subsequent exports can reuse the test retrieval caches. The command prints the `2024320360_final.csv` path and SHA-256. Upload the CSV separately to Kaggle.
-
-## Priority 4 clean reproduction
-
-`bash run_gpu.sh infer` runs the Wave 4B five-way cascade. It scores the top 50 products with per-review MiniLM, averages five LightGBM margins to select the top 30, scores those candidates with Wave 3B DeBERTa, and averages five final LightGBM margins. The development replay reproduced 1,477/2,000 all-dev out-of-fold hits and 1,082/1,500 confirmation hits. The frozen seed is 42. The five-way `--deberta-depth 20` fallback has its own set of LightGBM heads.
-
-The CLI accepts `--assets`, `--data`, `--output`, and `--expected-sha256`. The default CSV path is `submissions/stage4_test_submission.csv`. The runner writes `stage4_report.json` next to the CSV. Use the primary @30 configuration to reproduce the submitted file. [Run #1 report](docs/results/stage4-wave4b-run1.json)
-
-### Stage the Wave 4B assets
-
-Place the course-provided `catalog.json` and `test_queries.json` in `project_release/project_release/`. Stage the six trained checkpoints below in `stage4_artifacts/`. The repository includes `feature-tokenizer.json`, `data304-stage4-wave4b-cpu-bagged.zip`, and the CPU archive checksum. [Checkpoint SHA-256 manifest](stage4_artifacts/wave4b-checkpoints.sha256)
-
-| Staged file | Source in the experiment workspace |
-| --- | --- |
-| `contriever-v3.pt` | `runs/wave3a-v1/20261206T010700Z-dbdf31-fix1/a1-contriever-v3-320/weights.pt` |
-| `colbert-4k.pt` | `runs/wave3a-v1/20261206T010700Z-dbdf31-fix1/a2-colbert-schedule/updates-4000.pt` |
-| `variants.pt` | `runs/retrieval-upgrade-v1/variants/checkpoint/weights.pt` |
-| `roberta-large.pt` | Google Drive `MyDrive/data304_wave4b/run/weights.pt` |
-| `perreview-minilm.pt` | `runs/wave3c-perreview-minilm-v1/20261206T125030Z-96918/perreview_minilm/weights.pt` |
-| `wave3b-deberta.pt` | `runs/wave3b-v1/20261206T062848Z/wave3b/weights.pt` |
-
-All six files are available as individual `.pt` assets on GitHub. Download them into `stage4_artifacts/` and run preflight as described below. The SageMaker project used for Run #1 also has the same six files staged. This CPU-only notebook cell packages those staged files and follows their symlinks. [Wave 4B checkpoint downloads](https://github.com/mthaqif2004/20262R0136DATA30400/releases/tag/wave4b)
-
-```bash
-%%bash
-set -euo pipefail
-PROJECT=/home/ec2-user/SageMaker/data304_project
-ASSETS="$PROJECT/stage4_artifacts"
-OUT="$PROJECT/runs/stage4-wave4b/wave4b-checkpoints.tar"
-cd "$ASSETS"
-tar --dereference --create --file "$OUT" -- \
-    contriever-v3.pt colbert-4k.pt variants.pt roberta-large.pt \
-    perreview-minilm.pt wave3b-deberta.pt
-sha256sum "$OUT"
-```
-
-If you use the tar archive, extract it into `stage4_artifacts/`. Once the six `.pt` files are in place, run `bash run_gpu.sh infer --preflight` from the repository root. Preflight checks the six checkpoints, the CPU archive, the feature tokenizer and the two course inputs on CPU.
-
-### Reproduce and verify the CSV
-
-Use the NVIDIA L4 environment recorded in the run report. ColBERT uses query batches of 8, catalog batches of 64, document blocks of 128, final-batch padding and catalog-row tie-breaking. RoBERTa uses BF16 and the Contriever B1 scorer uses FP16. Both use mean similarity plus 0.25 times maximum review similarity. The final CPU models use one thread. The runner releases each model and its CUDA allocator cache between GPU stages.
-
-Run `bash run_gpu.sh infer --smoke` to exercise the real CPU heads and deterministic CSV validation on synthetic scores. Run the full submission reproduction with the recorded CSV hash.
-
-```bash
-EXPECTED_SHA=34157e1b44a44b9d77e9847e05bb995e7d2dcfca0c498c4d57ac5216de101911
-bash run_gpu.sh infer --expected-sha256 "$EXPECTED_SHA"
-bash run_gpu.sh verify-export submissions/stage4_test_submission.csv "$EXPECTED_SHA"
-```
-
-The default run uses the catalog and unlabeled test queries. The optional `--eval-holdout` mode runs after the validated test export. Omit that flag for submission reproduction.
